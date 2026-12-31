@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bankmkt"
+version = "1.0.0"
+description = "Measure bank marketing honestly: phone campaigns, Telegram ads and experiment planning"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["mypy>=1.13", "pre-commit>=4", "pytest>=8", "pytest-cov>=6", "ruff>=0.8"]
+
+[project.scripts]
+bankmkt = "bankmkt.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bankmkt"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["notebooks/archive"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+packages = ["bankmkt"]
+mypy_path = "src"
+disallow_untyped_defs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
