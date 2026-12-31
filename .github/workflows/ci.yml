@@ -29,3 +29,11 @@ jobs:
       - run: make lint
       - run: make pipeline
       - run: make test
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach
+      - run: curl --fail --retry 20 --retry-delay 2 --retry-all-errors http://localhost:8501/_stcore/health
+      - run: docker compose run --rm pipeline
