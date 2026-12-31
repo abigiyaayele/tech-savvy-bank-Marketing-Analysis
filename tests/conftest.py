@@ -3,6 +3,7 @@ import os
 import numpy as np
 import pandas as pd
 import pytest
+from sqlalchemy import create_engine, inspect
 
 from bankmkt.phone import data
 
@@ -47,4 +48,6 @@ def postgres_url() -> str:
     url = os.environ.get("TEST_POSTGRES_URL")
     if not url:
         pytest.skip("TEST_POSTGRES_URL is not set")
+    if tables := inspect(create_engine(url)).get_table_names():
+        pytest.fail(f"The test database must be empty, because it is wiped. Found: {tables}")
     return url
