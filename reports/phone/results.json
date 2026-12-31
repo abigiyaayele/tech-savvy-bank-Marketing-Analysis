@@ -1,0 +1,82 @@
+{
+  "data": {
+    "rows": 41188,
+    "subscribed": 4640,
+    "exact_duplicates": 12,
+    "unknown_values": {
+      "job": 330,
+      "marital": 80,
+      "education": 1731,
+      "default": 8597,
+      "housing": 990,
+      "loan": 990
+    },
+    "contacted_before_but_pdays_999": 4110
+  },
+  "chosen_model": {
+    "inputs": [
+      "age",
+      "job",
+      "marital",
+      "education",
+      "default",
+      "housing",
+      "loan",
+      "previous",
+      "poutcome"
+    ],
+    "kind": "boosting",
+    "strength": 0.03
+  },
+  "test_2010": {
+    "customers": 2058,
+    "rate": 0.5214,
+    "mean_predicted": 0.3177,
+    "same_month_auc": {
+      "model": {
+        "value": 0.6495,
+        "range": [
+          0.6248,
+          0.6713
+        ]
+      },
+      "simple rule": {
+        "value": 0.6806,
+        "range": [
+          0.6616,
+          0.6999
+        ]
+      },
+      "model minus rule": {
+        "value": -0.0312,
+        "range": [
+          -0.0565,
+          -0.0089
+        ]
+      }
+    },
+    "sales_lift": {
+      "model": {
+        "value": 1.4918,
+        "range": [
+          1.4303,
+          1.5796
+        ]
+      },
+      "simple rule": {
+        "value": 1.4765,
+        "range": [
+          1.4198,
+          1.5462
+        ]
+      },
+      "model minus rule": {
+        "value": 0.0154,
+        "range": [
+          -0.0234,
+          0.0709
+        ]
+      }
+    }
+  }
+}

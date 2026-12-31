@@ -1,0 +1,17 @@
+features,model,strength,same_month_auc,sales_lift
+customer,logistic,1.0000,0.5575,1.1735
+customer,logistic,30.0000,0.5591,1.1833
+customer,boosting,0.0300,0.5715,1.2480
+customer,boosting,0.1000,0.5740,1.2443
+customer + history,logistic,1.0000,0.5918,1.5076
+customer + history,logistic,30.0000,0.5816,1.4906
+customer + history,boosting,0.0300,0.6027,1.5184
+customer + history,boosting,0.1000,0.5986,1.5280
+customer + history + planned call,logistic,1.0000,0.5949,1.4695
+customer + history + planned call,logistic,30.0000,0.5819,1.4226
+customer + history + planned call,boosting,0.0300,0.5903,1.4837
+customer + history + planned call,boosting,0.1000,0.5866,1.4437
+all of these + economy,logistic,1.0000,0.5958,1.4661
+all of these + economy,logistic,30.0000,0.5856,1.3995
+all of these + economy,boosting,0.0300,0.5601,1.3282
+all of these + economy,boosting,0.1000,0.5612,1.3340

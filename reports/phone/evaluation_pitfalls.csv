@@ -1,0 +1,5 @@
+inputs,test,auc
+with call duration,random split,0.9488
+with call duration,"2010, trained on earlier months",0.8010
+without it,random split,0.8010
+without it,"2010, trained on earlier months",0.6903
