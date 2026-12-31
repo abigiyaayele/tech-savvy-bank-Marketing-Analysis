@@ -1,4 +1,4 @@
-.PHONY: setup audit pipeline lint test
+.PHONY: setup audit pipeline dashboard lint test
 
 setup:
 	uv sync
@@ -9,6 +9,9 @@ audit:
 pipeline: audit
 	uv run bankmkt telegram
 	uv run bankmkt phone
+
+dashboard:
+	uv run streamlit run src/bankmkt/dashboard.py
 
 lint:
 	uv run ruff check .
