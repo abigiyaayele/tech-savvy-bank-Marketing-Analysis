@@ -108,7 +108,7 @@ over. The students, under-25s and graduates did not.
 
 ### Testing the model honestly
 
-Public solutions for this dataset often report an AUC near 0.95. Two shortcuts explain it:
+It is easy to reach an AUC of 0.95 on this dataset. Two shortcuts are responsible:
 
 ![Evaluation pitfalls](reports/phone/figures/evaluation_pitfalls.png)
 
