@@ -1,0 +1,35 @@
+# `docker compose up --build` shows the published results at http://localhost:8501.
+# `docker compose run --rm pipeline` rebuilds them, using PostgreSQL for the ads.
+services:
+  dashboard:
+    build: .
+    ports: ["127.0.0.1:8501:8501"]
+    volumes: ["reports:/app/reports"]
+
+  pipeline:
+    build: .
+    profiles: ["pipeline"]
+    command: sh -c "bankmkt audit-2024 && bankmkt telegram && bankmkt phone"
+    environment:
+      DATABASE_URL: postgresql+psycopg://marketing:${POSTGRES_PASSWORD:-local-only}@database:5432/marketing
+    volumes: ["reports:/app/reports"]
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: postgres:17-alpine
+    profiles: ["pipeline"]
+    environment:
+      POSTGRES_USER: marketing
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
+      POSTGRES_DB: marketing
+    volumes: ["database:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marketing"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  reports:
+  database:
