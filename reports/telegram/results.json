@@ -1,0 +1,38 @@
+{
+  "ads": 130,
+  "first_ad": "2022-05-19",
+  "last_ad": "2024-05-20",
+  "median_views": 266050.0,
+  "several_pictures": {
+    "all_months": {
+      "ads": 109,
+      "difference": 0.1333,
+      "low": 0.0373,
+      "high": 0.2382,
+      "p_value": 0.0056
+    },
+    "weakest": {
+      "month_left_out": "2024-03",
+      "ads": 90,
+      "difference": -0.0026,
+      "low": -0.1104,
+      "high": 0.1183,
+      "p_value": 0.9649
+    }
+  },
+  "reviews": {
+    "reviews": 199,
+    "first_day": "2024-04-30",
+    "last_day": "2024-05-22",
+    "one_star_share": 0.5075,
+    "label_matches_stars": 0.4783,
+    "amharic_reviews": 5,
+    "amharic_labelled_neutral": 5
+  },
+  "reviews_after_ads": {
+    "days": 21,
+    "ad_days": 3,
+    "difference": -2.8333,
+    "p_value": 0.6667
+  }
+}

@@ -1,3 +1,5 @@
+import os
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -37,3 +39,12 @@ def calls(raw_calls, tmp_path_factory) -> pd.DataFrame:
     path = tmp_path_factory.mktemp("data") / "calls.csv"
     raw_calls.to_csv(path, index=False)
     return data.load(path)
+
+
+@pytest.fixture
+def postgres_url() -> str:
+    """An empty PostgreSQL database for tests. CI provides one."""
+    url = os.environ.get("TEST_POSTGRES_URL")
+    if not url:
+        pytest.skip("TEST_POSTGRES_URL is not set")
+    return url

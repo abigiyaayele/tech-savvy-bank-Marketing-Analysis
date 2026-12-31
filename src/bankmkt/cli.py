@@ -2,6 +2,7 @@
 
 import argparse
 import logging
+import os
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -9,6 +10,11 @@ import pandas as pd
 
 from bankmkt import audit_2024, experiment
 from bankmkt.phone import data, model, pipeline
+from bankmkt.telegram import data as telegram_data
+from bankmkt.telegram import effect, store
+from bankmkt.telegram import pipeline as telegram_pipeline
+
+DEFAULT_DATABASE = "sqlite:///data/marketing.db"
 
 
 def _audit(args: argparse.Namespace) -> None:
@@ -48,6 +54,30 @@ def _plan(args: argparse.Namespace) -> None:
     )
 
 
+def _telegram(args: argparse.Namespace) -> None:
+    folder = telegram_data.download(args.data)
+    results = telegram_pipeline.run(folder, args.reports, store.connect(args.database))
+    print(f"Analysed {results['ads']} ads. Results are in {args.reports}.")
+
+
+def _record(args: argparse.Namespace) -> None:
+    day = store.record_total(store.connect(args.database), args.metric, args.total)
+    print(f"Recorded {args.total:,} {args.metric} for {day}")
+
+
+def _effect(args: argparse.Namespace) -> None:
+    engine = store.connect(args.database)
+    gain = effect.daily_gain(store.load_totals(engine, args.metric))
+    ads = store.load_ads(engine)
+    own = ads.loc[ads["bank"] == args.bank, "posted_at"].dt.tz_convert(telegram_data.ETHIOPIA)
+    result = effect.ad_day_effect(gain, own.dt.tz_localize(None).dt.normalize().tolist())
+    print(
+        f"Days with a recent ad gained {result.difference:+,.1f} more {args.metric} "
+        f"(p = {result.p_value:.2f}, {result.ad_days} ad days out of {result.days}). "
+        "This is a comparison of days, not proof that ads caused the gain."
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bankmkt", description=__doc__)
     commands = parser.add_subparsers(required=True)
@@ -56,6 +86,34 @@ def build_parser() -> argparse.ArgumentParser:
     audit.add_argument("--notebooks", type=Path, default=Path("notebooks/archive"))
     audit.add_argument("--output", type=Path, default=Path("reports/audit_2024.md"))
     audit.set_defaults(run=_audit)
+
+    database = argparse.ArgumentParser(add_help=False)
+    database.add_argument(
+        "--database",
+        default=os.environ.get("DATABASE_URL", DEFAULT_DATABASE),
+        help="database address (default: DATABASE_URL, or a local SQLite file)",
+    )
+
+    telegram = commands.add_parser(
+        "telegram", parents=[database], help="run the Telegram ad analysis"
+    )
+    telegram.add_argument("--data", type=Path, default=Path("data"))
+    telegram.add_argument("--reports", type=Path, default=Path("reports/telegram"))
+    telegram.set_defaults(run=_telegram)
+
+    record = commands.add_parser(
+        "record", parents=[database], help="store today's app installs or channel subscribers"
+    )
+    record.add_argument("metric", choices=store.METRICS)
+    record.add_argument("total", type=int)
+    record.set_defaults(run=_record)
+
+    ad_effect = commands.add_parser(
+        "ad-effect", parents=[database], help="compare recorded daily gains with ad days"
+    )
+    ad_effect.add_argument("metric", choices=store.METRICS)
+    ad_effect.add_argument("--bank", default="Bank of Abyssinia")
+    ad_effect.set_defaults(run=_effect)
 
     phone = commands.add_parser("phone", help="run the phone campaign analysis")
     phone.add_argument("--data", type=Path, default=Path("data"))

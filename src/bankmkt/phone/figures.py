@@ -1,4 +1,4 @@
-"""Charts for the phone campaign report."""
+"""Charts for the phone campaign report, and the style every chart shares."""
 
 from pathlib import Path
 from typing import Any
@@ -29,13 +29,13 @@ STYLE: Any = {
 plt.rcParams.update(STYLE)
 
 
-def _title(figure: Figure, title: str, subtitle: str) -> None:
+def add_title(figure: Figure, title: str, subtitle: str) -> None:
     figure.suptitle(title, x=0.02, y=0.98, ha="left", fontsize=13, fontweight="bold")
     gap = 0.32 / figure.get_figheight()  # inches, so the spacing is equal on every chart
     figure.text(0.02, 0.98 - gap, subtitle, ha="left", va="top", color=MUTED, fontsize=9.5)
 
 
-def _save(figure: Figure, path: Path, top: float = 0.86) -> None:
+def save_chart(figure: Figure, path: Path, top: float = 0.86) -> None:
     figure.tight_layout(rect=(0, 0, 1, top))
     figure.savefig(path, dpi=160, facecolor="white")
     plt.close(figure)
@@ -54,12 +54,12 @@ def monthly(table: pd.DataFrame, path: Path) -> None:
     lower.set_xticks(list(x), labels, rotation=60, ha="right", fontsize=8)
     for axis in (upper, lower):
         axis.grid(axis="y")
-    _title(
+    add_title(
         figure,
         "Subscriptions rose as the bank called far fewer people",
         "Share of customers who subscribed, with 95% range. Months without calls are left out.",
     )
-    _save(figure, path)
+    save_chart(figure, path)
 
 
 def _reference_line(axis: Axes) -> None:
@@ -90,12 +90,12 @@ def groups(table: pd.DataFrame, path: Path) -> None:
     axis.set_xlabel("Odds of subscribing, compared with everyone else")
     axis.legend(frameon=False, loc="lower right")
     _reference_line(axis)
-    _title(
+    add_title(
         figure,
         "Most customer differences shrink when months are compared fairly",
         "Pooling months credits a group for being called in a good month.",
     )
-    _save(figure, path, top=0.88)
+    save_chart(figure, path, top=0.88)
 
 
 def pitfalls(table: pd.DataFrame, path: Path) -> None:
@@ -113,12 +113,12 @@ def pitfalls(table: pd.DataFrame, path: Path) -> None:
     axis.set_xlabel("AUC (0.5 is guessing, 1 is perfect)")
     axis.invert_yaxis()
     axis.tick_params(axis="y", length=0, labelcolor=INK)
-    _title(
+    add_title(
         figure,
         "Common shortcuts make the model look much better than it is",
         "Same boosting model. Call length is only known after the call has ended.",
     )
-    _save(figure, path, top=0.84)
+    save_chart(figure, path, top=0.84)
 
 
 def model_against_rule(results: dict, path: Path) -> None:
@@ -148,10 +148,10 @@ def model_against_rule(results: dict, path: Path) -> None:
         axis.set_yticks([0, 1], ["Simple rule", "Trained model"], color=INK)
         axis.set_ylim(-0.6, 1.6)
         axis.tick_params(axis="y", length=0)
-    _title(
+    add_title(
         figure,
         "A one-line rule ranks customers as well as the trained model",
         "2010 customers, with 95% ranges. The rule calls earlier buyers first, earlier refusers "
         "last. Dashed line: random order.",
     )
-    _save(figure, path, top=0.84)
+    save_chart(figure, path, top=0.84)

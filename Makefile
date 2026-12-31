@@ -7,6 +7,7 @@ audit:
 	uv run bankmkt audit-2024
 
 pipeline: audit
+	uv run bankmkt telegram
 	uv run bankmkt phone
 
 lint:

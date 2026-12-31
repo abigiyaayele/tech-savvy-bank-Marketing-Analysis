@@ -1,14 +1,11 @@
 """Download, check and load the UCI Bank Marketing data (bank-additional-full)."""
 
-import hashlib
-import logging
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import requests
 
-logger = logging.getLogger(__name__)
+from bankmkt.download import DataError, fetch
 
 # UCI's own site ships a zip. This mirror holds the same table as one CSV, pinned to a revision.
 # It was compared cell by cell with a second, independently uploaded copy and matched.
@@ -69,23 +66,8 @@ MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", 
 MONTH_NUMBER = {name: number for number, name in enumerate(MONTHS, start=1)}
 
 
-class DataError(ValueError):
-    """The input does not match what the analysis expects."""
-
-
 def download(folder: Path) -> Path:
-    """Fetch the file once and refuse anything whose checksum differs."""
-    path = folder / FILENAME
-    if not path.exists():
-        folder.mkdir(parents=True, exist_ok=True)
-        logger.info("Downloading %s", SOURCE_URL)
-        response = requests.get(SOURCE_URL, timeout=60)
-        response.raise_for_status()
-        path.write_bytes(response.content)
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    if digest != SHA256:
-        raise DataError(f"{path} has checksum {digest}, expected {SHA256}. Delete it and retry.")
-    return path
+    return fetch(SOURCE_URL, folder / FILENAME, SHA256)
 
 
 def validate(frame: pd.DataFrame, *, labelled: bool = True) -> None:
